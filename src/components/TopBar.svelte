@@ -40,7 +40,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo" aria-hidden="true">🏮</span>
+    <span class="logo cjk" lang="ja" aria-hidden="true">字</span>
     <h1>Random Kanji</h1>
   </div>
 
@@ -85,7 +85,7 @@
         class:off={!$specialsOn}
         onclick={() => ($specialsOn = !$specialsOn)}
         title={$specialsOn ? 'Specials aktiv' : 'Specials deaktiviert'}
-        aria-label="Specials ein-/ausschalten"
+        aria-label="Specials"
         aria-pressed={$specialsOn}
       >
         <Icon icon={faStar} />
@@ -93,13 +93,15 @@
     </div>
 
     <div class="ctrl">
-      <span class="ctrl-label">WDH.</span>
+      <span class="ctrl-label">Doppelte</span>
       <button
         class="btn icon-btn"
         class:off={$avoidRepeats}
         onclick={() => ($avoidRepeats = !$avoidRepeats)}
-        title={$avoidRepeats ? 'Wiederholung aus – jede Karte 1×' : 'Wiederholung erlaubt'}
-        aria-label="Wiederholung ein-/ausschalten"
+        title={$avoidRepeats
+          ? 'Keine Doppelten – jedes Kanji höchstens 1× pro Sitzung'
+          : 'Doppelte erlaubt – Kanji können erneut kommen'}
+        aria-label="Doppelte Kanji erlauben"
         aria-pressed={!$avoidRepeats}
       >
         <Icon icon={faRepeat} />
@@ -111,8 +113,9 @@
       <button
         class="btn icon-btn"
         onclick={toggleTheme}
-        title={$theme === 'dark' ? 'Dunkles Theme' : 'Helles Theme'}
-        aria-label="Theme wechseln"
+        title={$theme === 'dark' ? 'Dunkles Theme (zu hell wechseln)' : 'Helles Theme (zu dunkel wechseln)'}
+        aria-label="Dunkles Theme"
+        aria-pressed={$theme === 'dark'}
       >
         <Icon icon={$theme === 'dark' ? faMoon : faSun} />
       </button>
@@ -133,8 +136,18 @@
     align-items: center;
     gap: 0.6rem;
   }
+  /* Monogram: 字 ("character") on the accent, set in the CJK face the whole
+     app already depends on — no emoji font needed. */
   .logo {
-    font-size: 1.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.35rem;
+    font-weight: 700;
     line-height: 1;
   }
   h1 {
@@ -155,7 +168,7 @@
     gap: 0.2rem;
   }
   .ctrl-label {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -170,37 +183,79 @@
   }
   .icon-btn.off {
     color: var(--muted);
-    opacity: 0.6;
   }
 
-  /* Compact the header on phones; the desktop layout above is unchanged. */
+  /* Phones: settings change rarely, so they stay slim and out of the way of
+     the mode toggle and reel. Two compact rows: brand + the four toggles,
+     then Deck + Sprache. Visible labels are dropped (the selects show their
+     value; the toggles keep their aria-labels). */
   @media (max-width: 560px) {
     .topbar {
-      gap: 0.5rem 0.75rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 2.5rem);
+      align-items: center;
+      gap: 0.5rem 0.375rem;
+    }
+    .brand {
+      grid-row: 1;
+      grid-column: 1;
+      min-width: 0;
     }
     .logo {
-      font-size: 1.25rem;
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      font-size: 1rem;
+      border-radius: 0.5rem;
     }
     h1 {
       font-size: 1.05rem;
+      white-space: nowrap;
     }
     .controls {
-      gap: 0.4rem 0.6rem;
+      display: contents;
     }
-    .ctrl {
-      gap: 0.1rem;
+    .ctrl:has(button) {
+      grid-row: 1;
+    }
+    .ctrl:has(select) {
+      grid-row: 2;
+      grid-column: 1;
+    }
+    .ctrl:has(select) + .ctrl:has(select) {
+      grid-column: 2 / -1;
     }
     .ctrl-label {
-      font-size: 0.6rem;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
     .select {
-      padding: 0.35rem 1.7rem 0.35rem 0.55rem;
-      font-size: 0.82rem;
+      width: 100%;
+      min-height: 0;
+      height: 2.25rem;
+      padding: 0 1.8rem 0 0.7rem;
+      font-size: 0.875rem;
     }
     .icon-btn {
-      height: 2rem;
-      padding: 0 0.55rem;
+      width: 100%;
+      min-height: 0;
+      height: 2.25rem;
+      padding: 0;
       font-size: 0.95rem;
+    }
+  }
+  /* Very narrow phones: the monogram alone carries the brand. */
+  @media (max-width: 360px) {
+    h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
     }
   }
 </style>

@@ -61,9 +61,13 @@
     flex-direction: column;
     gap: 0.6rem;
   }
+  /* Dividers are the 1px gap showing the bar's border-coloured background, so
+     a wrapped bar stays a clean grid: chips grow to fill every row. */
   .bar {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
+    gap: 1px;
+    background: var(--border);
     border: 1px solid var(--border);
     border-radius: 0.75rem;
     overflow: hidden;
@@ -71,11 +75,13 @@
     max-width: 100%;
   }
   .chip {
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
+    min-height: 2.5rem;
     border: none;
-    border-right: 1px solid var(--border);
     background: var(--surface);
     color: var(--muted);
     padding: 0.5rem 0.85rem;
@@ -83,16 +89,16 @@
     font-weight: 600;
     transition: background-color 0.18s ease, color 0.18s ease;
   }
-  .chip:last-child {
-    border-right: none;
-  }
   .chip:hover {
     background: var(--surface-2);
     color: var(--text);
   }
   .chip.active {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
+  }
+  .chip.active:hover {
+    background: var(--accent-strong);
   }
   .chip:focus-visible {
     outline: 2px solid var(--accent);
@@ -106,9 +112,19 @@
   .icon {
     display: block;
   }
+  @media (max-width: 560px) {
+    .bar {
+      width: 100%;
+    }
+    /* Three per row: 6 levels become two even rows of 3. */
+    .chip {
+      flex-basis: calc((100% - 2px) / 3);
+      min-height: 2.75rem;
+    }
+  }
   .count {
-    font-size: 0.72rem;
-    opacity: 0.75;
+    font-size: 0.75rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 </style>

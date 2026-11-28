@@ -23,19 +23,20 @@
   const hasPrimitives = $derived(versionOf(entry, lang).primitives.length > 0)
 </script>
 
-<div class="result card">
+<div class="result">
   <!-- The prompt: the side the learner is quizzed on. The kanji is always shown
        large and the meaning at a consistent size, regardless of mode. -->
   {#if mode === 'kanji'}
-    <div class="glyph cjk">{entry.kanji}</div>
+    <div class="glyph cjk" lang="ja">{entry.kanji}</div>
   {:else}
-    <div class="meaning">{meanings || '—'}</div>
+    <div class="meaning" {lang}>{meanings || '—'}</div>
   {/if}
 
   {#if !revealed}
     <button
       class="btn btn-accent reveal"
-      title="Auflösen (Leertaste, A order R)"
+      data-hotkeys
+      title="Auflösen (Leertaste, A oder R)"
       onclick={() => (revealed = true)}
     >
       Auflösen
@@ -43,15 +44,15 @@
   {:else}
     <div class="answer" in:fly={{ y: 12, duration: 260 }}>
       {#if mode === 'kanji'}
-        <div class="meaning">{meanings || '—'}</div>
+        <div class="meaning" {lang}>{meanings || '—'}</div>
       {:else}
-        <div class="glyph cjk">{entry.kanji}</div>
+        <div class="glyph cjk" lang="ja">{entry.kanji}</div>
       {/if}
 
       {#if hasPrimitives}
         <div class="primitives">
           <span class="label">Primitive</span>
-          <span class="primitives-text">{primitives}</span>
+          <span class="primitives-text" {lang}>{primitives}</span>
         </div>
       {/if}
 
@@ -94,7 +95,7 @@
     flex-direction: column;
     align-items: center;
     gap: 1rem;
-    padding: 1.75rem 1.5rem;
+    padding: 0.5rem 0 0.25rem;
     text-align: center;
   }
   /* The kanji is always rendered large and clearly visible. */

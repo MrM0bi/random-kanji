@@ -77,19 +77,19 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   spinSpeeds: {
     normal: { label: 'Normal', durationMs: 5000 },
-    fast: { label: 'Fast', durationMs: 2200 },
-    instant: { label: 'Instant', durationMs: 800 },
+    fast: { label: 'Schnell', durationMs: 2200 },
+    instant: { label: 'Sofort', durationMs: 800 },
   },
   rarities: {
-    rare: { label: 'Rare', dot: '🟣', color: '#a855f7', chance: 0.04, sparkle: false, glow: false, emojiRain: false },
-    epic: { label: 'Epic', dot: '🔴', color: '#ef4444', chance: 0.03, sparkle: true, glow: false, emojiRain: false },
-    legendary: { label: 'Legendary', dot: '🟡', color: '#f5b301', chance: 0.02, sparkle: true, glow: true, emojiRain: false },
-    secret: { label: 'Secret', dot: '💛', color: '#fde047', chance: 0.01, sparkle: true, glow: true, emojiRain: true },
+    rare: { label: 'Selten', dot: '🟣', color: '#a855f7', chance: 0.04, sparkle: false, glow: false, emojiRain: false },
+    epic: { label: 'Episch', dot: '🔴', color: '#ef4444', chance: 0.03, sparkle: true, glow: false, emojiRain: false },
+    legendary: { label: 'Legendär', dot: '🟡', color: '#f5b301', chance: 0.02, sparkle: true, glow: true, emojiRain: false },
+    secret: { label: 'Geheim', dot: '💛', color: '#fde047', chance: 0.01, sparkle: true, glow: true, emojiRain: true },
   },
   specials: [],
 }
 
-/** Live config, populated by `loadConfig()` before the app mounts. */
+/** Live config, populated by `loadConfig()` (awaited before the deck shows). */
 export const config = writable<AppConfig>(DEFAULT_CONFIG)
 
 const SPEEDS: SpinSpeed[] = ['normal', 'fast', 'instant']
@@ -118,8 +118,16 @@ function mergeConfig(data: Partial<AppConfig> | null): AppConfig {
   }
 }
 
-/** Fetch `config.json` and populate the `config` store. Falls back silently. */
-export async function loadConfig(): Promise<void> {
+let pending: Promise<void> | null = null
+
+/** Fetch `config.json` once and populate the `config` store. Memoised, so the
+ *  app can start it at boot and await the same promise alongside the deck. */
+export function loadConfig(): Promise<void> {
+  return (pending ??= fetchConfig())
+}
+
+/** Falls back silently to the built-in defaults. */
+async function fetchConfig(): Promise<void> {
   try {
     const res = await fetch(`/config.json`, { cache: 'no-cache' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)

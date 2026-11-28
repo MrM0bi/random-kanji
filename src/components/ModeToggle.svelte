@@ -2,12 +2,11 @@
   import { mode } from '../lib/stores'
 </script>
 
-<div class="seg" role="tablist" aria-label="Pick mode">
+<div class="seg" role="group" aria-label="Abfragemodus">
   <button
     class="seg-btn"
     class:active={$mode === 'kanji'}
-    role="tab"
-    aria-selected={$mode === 'kanji'}
+    aria-pressed={$mode === 'kanji'}
     onclick={() => ($mode = 'kanji')}
   >
     Kanji
@@ -15,8 +14,7 @@
   <button
     class="seg-btn"
     class:active={$mode === 'meaning'}
-    role="tab"
-    aria-selected={$mode === 'meaning'}
+    aria-pressed={$mode === 'meaning'}
     onclick={() => ($mode = 'meaning')}
   >
     Bedeutung
@@ -50,6 +48,11 @@
     background: var(--surface);
     color: var(--accent);
     box-shadow: var(--shadow);
+  }
+  @media (pointer: coarse), (max-width: 560px) {
+    .seg-btn {
+      min-height: 2.75rem;
+    }
   }
   .seg-btn:focus-visible {
     outline: 2px solid var(--accent);

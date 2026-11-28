@@ -25,15 +25,21 @@
       {meta.label}
     </span>
 
-    <div class="glyph" class:gold={item.gold} class:cjk={item.gold}>
+    <div
+      class="glyph"
+      class:gold={item.gold}
+      class:cjk={item.gold}
+      lang={item.gold ? 'ja' : undefined}
+    >
       {item.glyph}
     </div>
 
-    <div class="name">{item.name}</div>
+    <!-- Item names and flavour lines are authored in English. -->
+    <div class="name" lang="en">{item.name}</div>
     {#if item.kanji}
-      <div class="reading cjk">{item.kanji}</div>
+      <div class="reading cjk" lang="ja">{item.kanji}</div>
     {/if}
-    <p class="message">{description}</p>
+    <p class="message" lang="en">{description}</p>
   </div>
 </div>
 
@@ -106,7 +112,10 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--rarity);
+    /* Rarity hues (esp. gold/yellow) are too light as text on their own;
+       mixing toward the text colour keeps the hue and clears 4.5:1 in both
+       themes. */
+    color: color-mix(in srgb, var(--rarity) 40%, var(--text));
     border: 1px solid color-mix(in srgb, var(--rarity) 50%, transparent);
     background: color-mix(in srgb, var(--rarity) 14%, transparent);
     padding: 0.25rem 0.7rem;
@@ -133,38 +142,7 @@
     max-width: 28rem;
   }
 
-  .gold {
-    /* Two identical gold cycles in the image; with a 200% background-size that
-       is exactly two cycles, so travelling 0% -> 100% (one cycle) makes the
-       start and end frames identical and the loop is seamless (no snap). */
-    background-image: linear-gradient(
-      100deg,
-      #b8860b,
-      #ffd700,
-      #fff3b0,
-      #ffd700,
-      #b8860b,
-      #ffd700,
-      #fff3b0,
-      #ffd700,
-      #b8860b
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 3s linear infinite;
-  }
-  @keyframes shimmer {
-    from {
-      background-position: 0% 0;
-    }
-    to {
-      background-position: 100% 0;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .gold,
     .special-wrap.glow::before {
       animation: none;
     }

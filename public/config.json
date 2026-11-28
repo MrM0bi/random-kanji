@@ -8,12 +8,12 @@
   },
   "spinSpeeds": {
     "normal": { "label": "Normal", "durationMs": 5000 },
-    "fast": { "label": "Fast", "durationMs": 2000 },
-    "instant": { "label": "Instant", "durationMs": 600 }
+    "fast": { "label": "Schnell", "durationMs": 2000 },
+    "instant": { "label": "Sofort", "durationMs": 600 }
   },
   "rarities": {
     "rare": {
-      "label": "Rare",
+      "label": "Selten",
       "dot": "🟣",
       "color": "#a855f7",
       "chance": 0.04,
@@ -22,7 +22,7 @@
       "emojiRain": false
     },
     "epic": {
-      "label": "Epic",
+      "label": "Episch",
       "dot": "🔴",
       "color": "#ef4444",
       "chance": 0.03,
@@ -31,7 +31,7 @@
       "emojiRain": false
     },
     "legendary": {
-      "label": "Legendary",
+      "label": "Legendär",
       "dot": "🟡",
       "color": "#f5b301",
       "chance": 0.02,
@@ -40,7 +40,7 @@
       "emojiRain": false
     },
     "secret": {
-      "label": "Secret",
+      "label": "Geheim",
       "dot": "💛",
       "color": "#fde047",
       "chance": 0.01,
