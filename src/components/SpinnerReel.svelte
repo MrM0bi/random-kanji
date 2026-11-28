@@ -240,7 +240,7 @@
 
 <div class="reel" class:reel--meaning={mode === 'meaning'} class:spinning>
 
-  <div class="viewport" bind:this={viewport}>
+  <div class="viewport" bind:this={viewport} aria-hidden="true">
     <div
       class="strip"
       bind:this={stripEl}
@@ -248,15 +248,20 @@
       ontransitionend={onTransitionEnd}
     >
       {#each cells as c, i (i)}
+        {@const cjk = isSpecial(c) ? !!c.gold : mode === 'kanji'}
         <div
           class="cell"
           class:big={isSpecial(c) || mode === 'kanji'}
           class:text={!isSpecial(c) && mode === 'meaning'}
           class:winner={i === winnerIdx}
           data-rarity={i === winnerIdx && isSpecial(c) ? c.rarity : undefined}
+          style={i === winnerIdx && isSpecial(c)
+            ? `--rarity: ${$config.rarities[c.rarity].color}`
+            : undefined}
         >
           <span
-            class:cjk={isSpecial(c) ? !!c.gold : mode === 'kanji'}
+            class:cjk
+            lang={cjk ? 'ja' : isSpecial(c) ? undefined : lang}
             class:gold={isSpecial(c) && !!c.gold}>{cellText(c)}</span
           >
         </div>
@@ -346,52 +351,11 @@
     transform: scale(1.06);
   }
 
-  /* Rarity glow on a landed special element. */
-  .cell.winner[data-rarity='rare'] {
-    border-color: #a855f7;
-    box-shadow: 0 0 0 2px #a855f7, 0 0 32px -4px #a855f7;
-  }
-  .cell.winner[data-rarity='epic'] {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 2px #ef4444, 0 0 32px -4px #ef4444;
-  }
-  .cell.winner[data-rarity='legendary'] {
-    border-color: #f5b301;
-    box-shadow: 0 0 0 2px #f5b301, 0 0 36px -2px #f5b301;
-  }
-  .cell.winner[data-rarity='secret'] {
-    border-color: #fde047;
-    box-shadow: 0 0 0 2px #fde047, 0 0 36px -2px #fde047;
-  }
-
-  /* Gold shimmer for the 龍 special. Two identical cycles + a 200% background
-     size make the 0% -> 100% loop seamless (no visible snap). */
-  .gold {
-    background-image: linear-gradient(
-      100deg,
-      #b8860b,
-      #ffd700,
-      #fff3b0,
-      #ffd700,
-      #b8860b,
-      #ffd700,
-      #fff3b0,
-      #ffd700,
-      #b8860b
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 3s linear infinite;
-  }
-  @keyframes shimmer {
-    from {
-      background-position: 0% 0;
-    }
-    to {
-      background-position: 100% 0;
-    }
+  /* Rarity glow on a landed special element; the colour comes from
+     config.json via --rarity, so the reel and the card always agree. */
+  .cell.winner[data-rarity] {
+    border-color: var(--rarity);
+    box-shadow: 0 0 0 2px var(--rarity), 0 0 34px -3px var(--rarity);
   }
 
   /* Permanent edge blur: frosted at the far ends, sharp through the centre. */

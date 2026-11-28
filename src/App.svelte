@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import {
     sourceId,
@@ -24,8 +23,8 @@
   import { loadDeck, computeStats } from "./lib/data";
   import { pickRandom } from "./lib/filters";
   import { maybePickSpecial, pickDescription } from "./lib/specials";
-  import { config } from "./lib/config";
-  import { initTheme } from "./lib/theme";
+  import { config, loadConfig } from "./lib/config";
+  import { meaningText } from "./lib/display";
 
   import TopBar from "./components/TopBar.svelte";
   import ModeToggle from "./components/ModeToggle.svelte";
@@ -48,7 +47,8 @@
     loadState.set("loading");
     loadError.set("");
     try {
-      const deck = await loadDeck(src.url);
+      // Config (spinner, loot) and deck download in parallel.
+      const [deck] = await Promise.all([loadDeck(src.url), loadConfig()]);
       entries.set(deck.kanji);
       const stats = computeStats(deck);
       deckStats.set(stats);
@@ -67,10 +67,6 @@
       loadState.set("error");
     }
   }
-
-  onMount(() => {
-    initTheme();
-  });
 
   $effect(() => {
     const id = $sourceId;
@@ -121,12 +117,39 @@
     if (phase !== "spinning" && $availableCount > 0) doPick();
   }
 
+  // Text for the screen-reader live region: the reel itself is visual only.
+  const announcement = $derived.by(() => {
+    if (phase === "spinning") return "Dreht …";
+    if (phase !== "result" || !$currentPick) return "";
+    const p = $currentPick;
+    if (p.kind === "special") {
+      const label = $config.rarities[p.item.rarity].label;
+      return `Special gezogen: ${p.item.name} (${label}). ${p.description}`;
+    }
+    const meaning = meaningText(p.entry, $lang) || "keine Bedeutung";
+    if (!revealed) {
+      return $mode === "kanji"
+        ? `Gezogen: ${p.entry.kanji}. Auflösen mit Leertaste.`
+        : `Gezogen: ${meaning}. Auflösen mit Leertaste.`;
+    }
+    return `Lösung: ${p.entry.kanji}, ${meaning}. ${p.entry.strokes} Striche.`;
+  });
+
   function onKey(e: KeyboardEvent): void {
-    // Ignore keys typed into form controls (deck/lang selects, slider inputs).
-    const tag = (e.target as HTMLElement)?.tagName;
-    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    // Leave modified keys (Ctrl+S, Cmd+R, …) to the browser.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Ignore keys typed into form fields (selects, number inputs).
+    const el = e.target as HTMLElement | null;
+    if (el && (el.isContentEditable || el.closest("input, select, textarea")))
+      return;
+    // Space on a focused button/link/slider must keep its native meaning
+    // (activate, or nothing). Only the stage buttons opt into the shortcut.
+    const onControl =
+      !!el?.closest("button, a[href], [role='slider']") &&
+      !el.closest("[data-hotkeys]");
 
     if (e.code === "Space") {
+      if (onControl) return;
       e.preventDefault(); // stop page scroll
       if (canReveal) revealed = true;
       else spinIfPossible();
@@ -154,12 +177,12 @@
     <TopBar />
 
     {#if $loadState === "loading"}
-      <div class="state card" in:fade>
+      <div class="state card" role="status" in:fade>
         <div class="spinner" aria-hidden="true"></div>
         <p>Deck wird geladen …</p>
       </div>
     {:else if $loadState === "error"}
-      <div class="state card" in:fade>
+      <div class="state card" role="alert" in:fade>
         <p class="err">Deck konnte nicht geladen werden.</p>
         <p class="err-detail">{$loadError}</p>
         <button class="btn btn-accent" onclick={() => loadDeckFor($sourceId)}>
@@ -215,7 +238,7 @@
             {:else if $availableCount === 0}
               <p class="hint warn">
                 Pool leer – erweitere die Filter{#if $avoidRepeats}
-                  oder erlaube Wiederholungen{/if}.
+                  oder erlaube Doppelte{/if}.
               </p>
             {:else}
               <p class="hint">
@@ -232,11 +255,14 @@
         </section>
 
         <Filters />
+        <p class="sr-only" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </p>
       </main>
     {/if}
 
     <footer class="footer">
-      <span>🏮 Random Kanji · MrMobi</span>
+      <span>Random Kanji · MrMobi</span>
     </footer>
   </div>
 </div>

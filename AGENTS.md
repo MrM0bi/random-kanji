@@ -31,11 +31,12 @@ Bun.build({
 ## Entry points
 
 - `index.html` is the main entry. `Bun.build()` processes it: bundles `./src/main.ts` and `./public/favicon.svg` into hashed assets.
-- `./src/main.ts` imports `./app.css` (Tailwind + custom CSS via `import`), then mounts the Svelte app.
+- `./src/main.ts` imports `./app.css`, applies the theme, starts the `config.json` fetch and mounts the Svelte app immediately. `App.svelte` awaits that config promise in parallel with the deck download.
 
 ## CSS handling
 
-- **app.css**: Imported in `main.ts`. Contains `@import "tailwindcss"` and `@custom-variant dark`. Processed by `bun-plugin-tailwind`.
+- **app.css**: Imported in `main.ts`. Imports only Tailwind's preflight reset (`@import "tailwindcss/preflight.css" layer(base)`) — no utility classes are used; all styling is theme tokens (`--bg`, `--accent`, `--on-accent`, …) plus scoped component CSS. Importing the full `"tailwindcss"` entry makes its scanner emit stray utilities (`.border`, `.transform`, …), so don't.
+- **Dark mode**: `.dark` class on `<html>`. An inline script in `index.html` sets it before first paint; `lib/theme.ts` keeps it in sync with the persisted store.
 - **Component CSS**: Extracted by `bun-plugin-svelte` and bundled alongside main CSS.
 - **No separate CSS extraction** in the custom scripts — the plugins handle everything.
 

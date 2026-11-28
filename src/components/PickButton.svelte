@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { faDice } from '@fortawesome/free-solid-svg-icons'
+  import Icon from './Icon.svelte'
+
   interface Props {
     disabled?: boolean
     spinning?: boolean
@@ -14,6 +17,7 @@
 <div class="pick-wrap">
   <button
     class="btn btn-accent pick"
+    data-hotkeys
     {disabled}
     title={empty ? 'Pool leer' : 'Spin (Leertaste oder S)'}
     onclick={onpick}
@@ -23,7 +27,7 @@
     {:else if spinning}
       Dreht …
     {:else}
-      🎲 Spin
+      <Icon icon={faDice} /> Spin
     {/if}
   </button>
 </div>

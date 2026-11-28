@@ -65,6 +65,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
     margin-bottom: 1.1rem;
   }
   h2 {
@@ -78,6 +80,7 @@
     gap: 0.75rem;
   }
   .pool-count {
+    white-space: nowrap;
     font-size: 0.85rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;

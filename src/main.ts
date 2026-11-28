@@ -2,14 +2,15 @@ import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
 import { loadConfig } from './lib/config'
+import { initTheme } from './lib/theme'
 
-// Load the runtime config (spinner/speeds/loot) before mounting so every
-// component sees real values immediately. Falls back to built-in defaults.
-async function start() {
-  await loadConfig()
-  mount(App, {
-    target: document.getElementById('app')!,
-  })
-}
+// Apply the persisted theme before anything renders (index.html already set
+// the class pre-paint; this keeps it in sync with the store from here on).
+initTheme()
 
-start()
+// Start the config fetch now and mount immediately: App awaits this same
+// promise in parallel with the deck download instead of after it.
+loadConfig()
+mount(App, {
+  target: document.getElementById('app')!,
+})

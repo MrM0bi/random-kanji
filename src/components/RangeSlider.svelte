@@ -144,6 +144,7 @@
       aria-label="{label} von"
       onchange={(e) => {
         const v = clamp(+e.currentTarget.value, min, hi)
+        e.currentTarget.value = String(v)
         a = v
         b = hi
         emit()
@@ -168,10 +169,11 @@
         style="left: {pctA}%"
         role="slider"
         tabindex="0"
-        aria-label="{label} A"
+        aria-label="{label}, Regler 1"
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={a}
+        aria-valuetext="{a} (Bereich {lo} bis {hi})"
         bind:this={thumbEls[0]}
         onkeydown={(e) => onThumbKey(0, e)}
       ></button>
@@ -181,10 +183,11 @@
         style="left: {pctB}%"
         role="slider"
         tabindex="0"
-        aria-label="{label} B"
+        aria-label="{label}, Regler 2"
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={b}
+        aria-valuetext="{b} (Bereich {lo} bis {hi})"
         bind:this={thumbEls[1]}
         onkeydown={(e) => onThumbKey(1, e)}
       ></button>
@@ -199,6 +202,7 @@
       aria-label="{label} bis"
       onchange={(e) => {
         const v = clamp(+e.currentTarget.value, lo, max)
+        e.currentTarget.value = String(v)
         a = lo
         b = v
         emit()
@@ -289,6 +293,18 @@
   .thumb:active {
     cursor: grabbing;
     transform: translate(-50%, -50%) scale(1.12);
+  }
+  @media (pointer: coarse), (max-width: 560px) {
+    .num {
+      min-height: 2.75rem;
+    }
+    .track-wrap {
+      height: 2.75rem;
+    }
+    .thumb {
+      width: 24px;
+      height: 24px;
+    }
   }
   .thumb:focus-visible {
     outline: 2px solid var(--accent);
