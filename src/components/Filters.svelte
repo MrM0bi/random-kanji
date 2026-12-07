@@ -1,14 +1,24 @@
 <script lang="ts">
   import {
     deckStats,
+    entries,
+    lang,
     filters,
     rawFilters,
     availableCount,
     eliminatedCount,
     resetFilters,
   } from '../lib/stores'
-  import RangeSlider from './RangeSlider.svelte'
+  import RangeSlider, { type Glyph } from './RangeSlider.svelte'
+  import { meaningText } from '../lib/display'
   import JlptSelector from './JlptSelector.svelte'
+
+  const entryById = $derived(new Map($entries.map((e) => [+e.id, e])))
+  const kanjiFor = (id: number): Glyph | undefined => {
+    const e = entryById.get(id)
+    if (!e) return undefined
+    return { char: e.kanji, hint: meaningText(e, $lang) || undefined, hintLang: $lang }
+  }
 
   function setIdRange(from: number, to: number): void {
     rawFilters.update((r) => ({ ...r, idFrom: from, idTo: to }))
@@ -40,6 +50,7 @@
         max={$deckStats.idMax}
         from={$filters.idFrom}
         to={$filters.idTo}
+        glyph={kanjiFor}
         onchange={setIdRange}
       />
       <RangeSlider
